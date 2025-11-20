@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>zara love of my life</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* LOVE ROTATE INTERACTIVE */
+    .love-rotate {
+      transition: transform .3s ease;
+    }
+    .love-rotate:active {
+      transform: rotate(45deg) scale(1.1);
+    }
+
+    /* TYPING EFFECT */
+    .typing {
+      width: 0ch;
+      white-space: nowrap;
+      overflow: hidden;
+      border-right: 3px solid #ff8bb3;
+      animation: typing 4s steps(40) forwards, blink .75s step-end infinite;
+    }
+
+    @keyframes typing {
+      from { width: 0ch; }
+      to { width: 30ch; }
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+  </style>
+
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-pink-100 via-pink-50 to-white flex items-center justify-center p-6">
+
+  <div class="bg-white/90 backdrop-blur-xl max-w-xl w-full rounded-3xl shadow-2xl p-8">
+
+    <!-- TITLE -->
+    <h1 class="text-4xl font-extrabold text-pink-600 text-center">
+      zara love of my life
+    </h1>
+
+    <!-- TYPING SUBTITLE -->
+    <p class="mt-4 text-center text-gray-700 text-lg">
+      <span class="typing text-pink-500 font-medium">
+        hi zara.. how’s ur day going?
+      </span>
+    </p>
+
+    <!-- LOVE ICON -->
+    <div class="flex justify-center mt-6">
+      <div class="love-rotate text-pink-400 text-6xl select-none cursor-pointer">
+        ❤️
+      </div>
+    </div>
+
+    <!-- BUTTON -->
+    <div class="mt-8 flex justify-center">
+      <button id="showMessage"
+              class="bg-pink-500 hover:bg-pink-600 transition text-white px-6 py-3 rounded-2xl shadow-lg font-semibold">
+        tap me, sayang 💗
+      </button>
+    </div>
+
+    <!-- HIDDEN MESSAGE -->
+    <div id="messageBox" class="hidden mt-6 bg-pink-50 border border-pink-200 p-5 rounded-2xl text-gray-700 leading-relaxed max-h-[60vh] overflow-y-auto">
+
+      hii, hows ur day? did u eat enough today? take a rest kalo lagi capek ya sayangku.  
+      i just wanna say that semua proses yang udah kamu laluin, hal-hal yang udah kamu lakuin sebisa kamu, sekeras dan sekuat itu usaha yang udah kamu keluarin, itu adalah sebuah pencapaian atleast for me hehe, the highest achievement ever.  
+      u build literally the highest achievement every day and im so proud of u, so u must too, ok?
+
+      <br><br>
+
+      u deserve to be happy and being proud about urself too, jangan ngerasa jadi manusia yang gagal kalau belum bisa mencapai apa yang kamu mau. hal-hal yang kamu mau mungkin ga bisa tercapai saat itu juga, tapi akan ada waktunya semua itu tercapai.
+
+      <br><br>
+
+      kaya yang selalu kamu bilang ke aku, “atleast u tried, apapun hasilnya aku bangga sama kamu”  
+      usaha kamu tuh bukan kurang, its abt time and i believe God will send u a “perfect” gift.
+
+      <br><br>
+
+      juga… sedih itu wajar banget sayang.  
+      kalau kamu belum sanggup keluar dari tempat gelap itu, aku siap banget buat nemenin kamu through everything.
+
+      <br><br>
+
+      thank u for being born and living till now.  
+      thank u for growing well.  
+      thank u for being the strongest.
+
+      <br><br>
+
+      kamu enough, kamu layak dicintai, kamu berhak bahagia, dan aku bangga banget sama kamu, bener-bener bangga.  
+      i love zaraaaaa ku cantik sayang cintaku 🤍  
+    </div>
+  </div>
+
+  <script>
+    const btn = document.getElementById('showMessage');
+    const box = document.getElementById('messageBox');
+
+    btn.addEventListener('click', () => {
+      box.classList.toggle('hidden');
+    });
+  </script>
+
+</body>
+</html>
