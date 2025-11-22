@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zara - Love of My Life</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#0F0F0F',
+                            dark: '#18181B',
+                            pink: '#FF4D8D', // Neon Pink
+                            muted: '#A1A1AA', // Muted text
+                            surface: '#27272A'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0F0F0F;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #18181B; }
+        ::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF4D8D; }
+
+        /* Typing Cursor Effect */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #FF4D8D;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-modal {
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 77, 141, 0.2);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 2px solid #FF4D8D;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        #canvas-container { cursor: grab; }
+        #canvas-container:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center selection:bg-brand-pink selection:text-white relative pb-12">
+
+    <!-- Subtle Background Glows -->
+    <div class="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] bg-brand-pink opacity-[0.07] blur-[150px] rounded-full pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-900 opacity-[0.1] blur-[150px] rounded-full pointer-events-none"></div>
+
+    <!-- Main Content -->
+    <main class="z-10 flex flex-col items-center w-full max-w-4xl px-6 text-center mt-8">
+        
+        <!-- Header -->
+        <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-3 bg-clip-text text-transparent bg-gradient-to-br from-white to-gray-400">
+            zara <span class="text-brand-pink">love of my life</span>
+        </h1>
+
+        <!-- Subtitle with Typing Animation -->
+        <div class="h-6 mb-6 flex items-center justify-center">
+            <p id="hero-subtitle" class="text-base md:text-lg text-brand-muted font-medium typing-cursor"></p>
+        </div>
+
+        <!-- 3D Heart Container -->
+        <div id="canvas-container" class="w-full h-[300px] md:h-[350px] mb-8 relative outline-none">
+            <!-- Canvas injected by Three.js -->
+        </div>
+
+        <!-- Action Buttons Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-xl mb-12">
+            <!-- Open Letter Button -->
+            <button id="open-modal-btn" class="group relative flex items-center justify-center px-6 py-4 font-semibold text-white transition-all duration-300 bg-brand-pink rounded-xl hover:bg-pink-600 hover:shadow-[0_0_20px_rgba(255,77,141,0.3)] hover:-translate-y-0.5">
+                <span class="mr-2">Click Me</span>
+                <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+            </button>
+
+            <!-- AI Feature Toggle -->
+            <button id="toggle-ai-btn" class="group relative flex items-center justify-center px-6 py-4 font-medium text-gray-300 transition-all duration-300 bg-brand-surface rounded-xl border border-white/5 hover:border-brand-pink/50 hover:text-white hover:bg-brand-surface/80 hover:-translate-y-0.5">
+                <i data-lucide="message-square-heart" class="w-4 h-4 mr-3 text-brand-pink"></i>
+                <span>let me know what you’re feeling</span>
+            </button>
+        </div>
+
+        <!-- AI Chat Section (Hidden by default) -->
+        <div id="ai-section" class="hidden w-full max-w-lg transition-all duration-500 opacity-0 transform translate-y-4">
+            <div class="glass-panel p-6 rounded-2xl text-left relative overflow-hidden">
+                <!-- Header -->
+                <div class="flex items-center mb-4">
+                    <div class="h-8 w-1 bg-brand-pink rounded-full mr-3"></div>
+                    <h3 class="text-lg font-semibold text-white">how are you, really?</h3>
+                </div>
+                
+                <p class="text-sm text-brand-muted mb-4">I'm here to listen. No judgement, just us.</p>
+                
+                <textarea id="ai-input" class="w-full bg-black/20 border border-white/10 rounded-xl p-4 text-gray-200 focus:outline-none focus:border-brand-pink/50 focus:ring-1 focus:ring-brand-pink/50 transition-all resize-none text-sm placeholder-gray-600" rows="3" placeholder="Type anything here..."></textarea>
+                
+                <div class="flex justify-end mt-3">
+                    <button id="ai-submit-btn" class="flex items-center px-5 py-2 bg-white/5 text-gray-300 border border-white/10 rounded-lg hover:bg-white/10 hover:text-white transition-all text-xs font-medium tracking-wide">
+                        <span id="ai-btn-text">SEND</span>
+                        <div id="ai-loader" class="loader ml-3 hidden"></div>
+                    </button>
+                </div>
+
+                <!-- AI Response Area -->
+                <div id="ai-response-container" class="mt-6 hidden border-t border-white/5 pt-4">
+                    <p id="ai-response-text" class="text-sm text-gray-300 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Overlay -->
+    <div id="modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center px-4 opacity-0 pointer-events-none transition-opacity duration-500 bg-black/90 backdrop-blur-sm">
+        
+        <!-- Modal Content -->
+        <div id="modal-content" class="glass-modal w-full max-w-2xl p-8 md:p-10 rounded-3xl transform scale-95 transition-transform duration-500 shadow-2xl relative flex flex-col max-h-[85vh]">
+            
+            <!-- Close Button -->
+            <button id="close-modal-btn" class="absolute top-6 right-6 p-2 text-gray-500 hover:text-white transition-colors rounded-full hover:bg-white/5 z-10">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Modal Header -->
+            <div class="mb-8 border-b border-white/10 pb-4">
+                <h2 class="text-2xl font-bold text-white">hi zara</h2>
+                <p class="text-xs text-brand-pink mt-1 tracking-wider uppercase">for you</p>
+            </div>
+
+            <!-- Message Container (Scrollable) -->
+            <div class="overflow-y-auto pr-2 custom-scrollbar flex-1 relative">
+                <p id="modal-message-container" class="text-gray-300 leading-relaxed text-justify text-sm md:text-base font-light tracking-wide whitespace-pre-wrap min-h-[100px]"></p>
+            </div>
+            
+            <div class="mt-6 flex justify-center">
+                <i data-lucide="heart" class="w-4 h-4 text-brand-pink fill-current animate-pulse"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Source Text -->
+    <textarea id="source-text" class="hidden">hii, hows ur day? did u eat enough today? take a rest kalo lagi capek ya sayangku. i just wanna say that semua proses yang udah kamu laluin, hal-hal yang udah kamu lakuin sebisa kamu, sekeras dan sekuat itu usaha yang udah kamu keluarin, itu adalah sebuah pencapaian atleast for me hehe, the highest achievement ever. u build literally the highest achievement every day and im so proud of u, so u must too, ok? u deserve to be happy and being proud about urself too, jangan ngerasa jadi manusia yang gagal kalau belum bisa mencapai apa yang kamu mau. hal-hal yang kamu mau mungkin ga bisa tercapai saat itu juga, tapi akan ada waktunya semua itu tercapai. kaya yang selalu kamu bilang ke aku, “atleast u tried, apapun hasilnya aku bangga sama kamu” usaha kamu tuh bukan kurang, its abt time and i believe God will send u a “perfect” gift. Tuhan mau kamu dapat yang terbaik, jadi apapun hasilnya, aku yakin Tuhan mau kasih hal terbaik buat kamu. also, sedih itu wajar banget sayang, kalo ada apa-apa bisa bilang ke aku ya cantik? i know ga semua hal bisa kamu “gapapa” in, take a rest, lakuin apapun yang kamu mau selama itu ga ngerugiin kamu dan orang lain, ada aku yang siap nemenin kamu kapanpun, tapi jangan terlalu lama stuck and just sitting here terus mikir “apa yang kurang?” i know u better than this! jangan berpikir untuk berhenti selamanya. it wont past till u let it be. jangan sia-siain semua perjuangan kamu, hal yang kamu usahain selama ini, doa-doa kamu dan orang yang sayang banget kamu. i ever read smth like this: aku sangat amat bersedia untuk tarik tangan kamu, atau kalau kamu memang belum mampu untuk keluar dari tempat yang gelap itu, aku selalu siap untuk selalu ada dan nemenin kamu through everything. thank u for being born and live till now, thank u for growing well, thank u for being the strongest, be as happy as u can, laugh as freely as possible. im so proud of u, i wish i can say it enough everyday. and i think we should stop caring abt what people think or let em to say anything they wanna, just do everything and post however u want, as long as its place-appropriate, u should know that “dont let em destroy ur peaces” u have a lot of things yang bisa dibanggain, and im WIRKLICH proud of u, everyone SHOULD do this kalo tau apa yang udah kamu lakuin dan lewatin selama ini HUMP. aku bangga sama kamu, sangat sangat bangga. semoga kamu selalu bahagia ya sayangku cantik, nikmatin hidup dan masa yang lagi kamu lewatin sekarang and dont ever think ure not enough, u enough, u do. everything that happened to u, u deserve love and all the good things in the world. kamu udah sedewasa ini berkat semua hal yang udah kamu laluin baik sama orang lain maupun sendirian, AND I KNOW URE SMART, INTELLIGENT, CLEARLY LEAN-ABLE, kamu ga butuh orang lain, malah mereka yang butuh kamu. i love zaraaaaa ku cantik sayang cintaku 🤍</textarea>
+
+    <script>
+        // --- GEMINI API SETUP ---
+        const apiKey = ""; // Will be injected at runtime
+        
+        async function callGeminiText(prompt) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            // SYSTEM PROMPT DIUPDATE: Tenang, dewasa, tidak alay.
+            const systemPrompt = "Kamu adalah pacar yang suportif dan dewasa. Tanggapi perasaan Zara dengan tenang, hangat, dan memberikan validasi emosi. Hindari kata-kata yang berlebihan, puitis cengeng, atau 'alay'. Gunakan bahasa Indonesia yang natural, boleh campur sedikit Inggris jika konteksnya pas. Fokus mendengarkan dan meyakinkan dia bahwa perasaannya valid. Jangan terlalu panjang.";
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error('API Error');
+                const data = await response.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || "I'm listening. Tell me more.";
+            } catch (error) {
+                console.error(error);
+                return "Maaf, koneksinya agak terganggu. Tapi aku di sini.";
+            }
+        }
+
+        // --- UI INTERACTION LOGIC ---
+
+        // 1. Toggle AI Section
+        const toggleAiBtn = document.getElementById('toggle-ai-btn');
+        const aiSection = document.getElementById('ai-section');
+        let isAiVisible = false;
+
+        toggleAiBtn.addEventListener('click', () => {
+            isAiVisible = !isAiVisible;
+            if (isAiVisible) {
+                aiSection.classList.remove('hidden');
+                setTimeout(() => {
+                    aiSection.classList.remove('opacity-0', 'translate-y-4');
+                }, 10);
+                aiSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                aiSection.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(() => {
+                    aiSection.classList.add('hidden');
+                }, 500);
+            }
+        });
+
+        // 2. Handle AI Chat Submit
+        const aiInput = document.getElementById('ai-input');
+        const aiSubmitBtn = document.getElementById('ai-submit-btn');
+        const aiLoader = document.getElementById('ai-loader');
+        const aiBtnText = document.getElementById('ai-btn-text');
+        const aiResponseContainer = document.getElementById('ai-response-container');
+        const aiResponseText = document.getElementById('ai-response-text');
+
+        aiSubmitBtn.addEventListener('click', async () => {
+            const prompt = aiInput.value.trim();
+            if (!prompt) return;
+
+            // UI Loading State
+            aiSubmitBtn.disabled = true;
+            aiLoader.classList.remove('hidden');
+            aiBtnText.textContent = ""; // Hide text
+            
+            // API Call
+            const response = await callGeminiText(prompt);
+
+            // UI Success State
+            aiResponseText.innerHTML = ""; 
+            aiResponseContainer.classList.remove('hidden');
+            
+            // Typewriter effect
+            let i = 0;
+            function typeAi() {
+                if (i < response.length) {
+                    aiResponseText.innerHTML += response.charAt(i);
+                    i++;
+                    setTimeout(typeAi, 25);
+                }
+            }
+            typeAi();
+
+            // Reset Button
+            aiSubmitBtn.disabled = false;
+            aiLoader.classList.add('hidden');
+            aiBtnText.textContent = "SEND";
+            aiInput.value = ""; 
+        });
+
+
+        // --- EXISTING LOGIC (ThreeJS, Modal, Typing) ---
+
+        // ThreeJS
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.z = 18;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            const x = 0, y = 0;
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo( x + 5, y + 5 );
+            heartShape.bezierCurveTo( x + 5, y + 5, x + 4, y, x, y );
+            heartShape.bezierCurveTo( x - 6, y, x - 6, y + 7,x - 6, y + 7 );
+            heartShape.bezierCurveTo( x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19 );
+            heartShape.bezierCurveTo( x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7 );
+            heartShape.bezierCurveTo( x + 16, y + 7, x + 16, y, x + 10, y );
+            heartShape.bezierCurveTo( x + 7, y, x + 5, y + 5, x + 5, y + 5 );
+
+            const extrudeSettings = { depth: 2, bevelEnabled: true, bevelSegments: 5, steps: 2, bevelSize: 1, bevelThickness: 1 };
+            const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+            // Updated Material for darker/cooler look
+            const material = new THREE.MeshPhongMaterial({ color: 0xE11D48, specular: 0x111111, shininess: 50 });
+            const heartMesh = new THREE.Mesh(geometry, material);
+            geometry.center();
+            heartMesh.rotation.z = Math.PI; 
+            heartMesh.rotation.x = Math.PI; 
+            scene.add(heartMesh);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(ambientLight);
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(10, 10, 20);
+            scene.add(pointLight);
+
+            let autoRotate = true;
+            function animate() {
+                requestAnimationFrame(animate);
+                if (autoRotate) heartMesh.rotation.y += 0.005;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            const onStart = (clientX, clientY) => { isDragging = true; autoRotate = false; previousMousePosition = { x: clientX, y: clientY }; };
+            const onMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const deltaMove = { x: clientX - previousMousePosition.x, y: clientY - previousMousePosition.y };
+                heartMesh.rotation.y += deltaMove.x * 0.01;
+                heartMesh.rotation.x += deltaMove.y * 0.01;
+                previousMousePosition = { x: clientX, y: clientY };
+            };
+            const onEnd = () => { isDragging = false; };
+
+            renderer.domElement.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+            renderer.domElement.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+            renderer.domElement.addEventListener('mouseup', onEnd);
+            renderer.domElement.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), {passive: false});
+            renderer.domElement.addEventListener('touchmove', e => { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+            renderer.domElement.addEventListener('touchend', onEnd);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        };
+
+        // Typewriter
+        const typeWriter = (elementId, text, speed, callback) => {
+            let i = 0;
+            const element = document.getElementById(elementId);
+            element.innerHTML = "";
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed + Math.random() * 20);
+                } else if (callback) callback();
+            }
+            type();
+        };
+
+        // Modal Logic
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalContent = document.getElementById('modal-content');
+        const openBtn = document.getElementById('open-modal-btn');
+        const closeBtn = document.getElementById('close-modal-btn');
+        const modalMessageContainer = document.getElementById('modal-message-container');
+        const sourceText = document.getElementById('source-text').value;
+        let hasTypedMessage = false;
+
+        openBtn.addEventListener('click', () => {
+            modalOverlay.style.pointerEvents = 'auto';
+            modalOverlay.style.opacity = '1';
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+            if (!hasTypedMessage) {
+                setTimeout(() => {
+                    typeWriter('modal-message-container', sourceText, 25, () => {});
+                    hasTypedMessage = true;
+                }, 300);
+            }
+        });
+
+        const closeModal = () => {
+            modalOverlay.style.opacity = '0';
+            modalOverlay.style.pointerEvents = 'none';
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+        };
+
+        closeBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+
+        // Init icons and threejs
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            initThreeJS();
+            typeWriter('hero-subtitle', "hi zara.. how’s ur day going?", 100);
+        });
+
+    </script>
+</body>
+</html>
